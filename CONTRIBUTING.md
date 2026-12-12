@@ -1,6 +1,6 @@
 # Contributing to JellyRock
 
-Thanks for your interest in contributing. JellyRock is a free and open-source Jellyfin client for Roku, with a companion server plugin and its own websites. Every kind of contribution is welcome: bug reports, fixes, features, translations and docs.
+Thanks for your interest in contributing. JellyRock is an open source Jellyfin client for Roku, with a companion server plugin and its own websites. Every kind of contribution is welcome: bug reports, fixes, features, translations and docs.
 
 This guide applies to every repository in the organization. Each repository's README explains how to build it and links its developer guide.
 

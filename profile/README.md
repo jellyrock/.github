@@ -1,7 +1,7 @@
 <!-- markdownlint-disable MD041 -->
 [![JellyRock](https://raw.githubusercontent.com/jellyrock/jellyrock/main/resources/branding/release/channel-poster_sd.png "Get JellyRock on the Roku Channel Store")](https://channelstore.roku.com/details/232f9e82db11ce628e3fe7e01382a330:a85d6e9e520567806e8dae1c0cabadd5/jellyrock)
 
-JellyRock is a fast, fluid Jellyfin client for Roku, focused on stability, performance, and a polished UX. Free and open-source, no ads, no tracking. Bring your own Jellyfin server.
+JellyRock is a fast, fluid Jellyfin client for Roku, focused on stability, performance, and a polished UX. Open source, no ads, no tracking. Bring your own Jellyfin server.
 
 Running your own Jellyfin server? The optional [JellyRock Companion plugin](https://github.com/jellyrock/jellyfin-plugin-jellyrock) adds casting to a closed app, remote control on HTTPS servers and faster cleanup when you press Home.
 
@@ -17,9 +17,11 @@ Running your own Jellyfin server? The optional [JellyRock Companion plugin](http
 
 ## Support JellyRock
 
-Hiya, I'm Charlie 👋
+Hi, I'm Charlie. I build JellyRock on my own, in my spare time. It's open source, with no tracking or ads.
 
-JellyRock is an open-source Jellyfin client for Roku. I build it on my own, in my spare time: the [app](https://jellyrock.app), its [companion server plugin](https://jellyrock.app/companion-plugin/) and the [docs](https://docs.jellyrock.app). My focus is making it stable and fast, playing your files in their original quality whenever your Roku can, and adding the features people ask for most, without making it harder to use. Sponsorships go straight back into the project: the Roku devices I test on, the domain and email, and the AI coding tools that help me get more done in the time I have. And honestly, it's really encouraging to know people like it that much.
+My focus is making it stable and fast, playing your files in their original quality whenever your Roku can, and adding the features people ask for most, without making it harder to use.
+
+If JellyRock has earned a spot on your home screen, here's how to say thanks. It's never expected, and always appreciated.
 
 **[Buy me a coffee](https://buymeacoffee.com/cewert)** · **[Sponsor on GitHub](https://github.com/sponsors/cewert)**
 

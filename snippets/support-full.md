@@ -1,8 +1,10 @@
 ## Support JellyRock
 
-Hiya, I'm Charlie 👋
+Hi, I'm Charlie. I build JellyRock on my own, in my spare time. It's open source, with no tracking or ads.
 
-JellyRock is an open-source Jellyfin client for Roku. I build it on my own, in my spare time: the [app](https://jellyrock.app), its [companion server plugin](https://jellyrock.app/companion-plugin/) and the [docs](https://docs.jellyrock.app). My focus is making it stable and fast, playing your files in their original quality whenever your Roku can, and adding the features people ask for most, without making it harder to use. Sponsorships go straight back into the project: the Roku devices I test on, the domain and email, and the AI coding tools that help me get more done in the time I have. And honestly, it's really encouraging to know people like it that much.
+My focus is making it stable and fast, playing your files in their original quality whenever your Roku can, and adding the features people ask for most, without making it harder to use.
+
+If JellyRock has earned a spot on your home screen, here's how to say thanks. It's never expected, and always appreciated.
 
 **[Buy me a coffee](https://buymeacoffee.com/cewert)** · **[Sponsor on GitHub](https://github.com/sponsors/cewert)**
 
