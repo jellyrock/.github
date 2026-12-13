@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Build the Buy Me a Coffee cover image: snippets/sponsor-cover.png.
+"""Build JellyRock's wide banners from the current Home screenshot:
 
-    python3 scripts/build-sponsor-cover.py                 # rebuild the cover
-    python3 scripts/build-sponsor-cover.py --preview F.png # also draw how BMC shows it
+    snippets/sponsor-cover.png   1920x480 (4:1), the Buy Me a Coffee cover
+    snippets/social-header.png   1500x500 (3:1), the Mastodon and Bluesky profile header
 
-Rerun it when JellyRock's Home screen changes, commit the PNG, then upload it on
-buymeacoffee.com (Edit page > cover). BMC has no upload API, so that step stays by hand.
+    python3 scripts/build-sponsor-cover.py                 # rebuild both banners
+    python3 scripts/build-sponsor-cover.py --preview F.png # also draw how BMC shows the cover
+
+Rerun it when JellyRock's Home screen changes, commit the PNGs, then upload them:
+the cover on buymeacoffee.com (Edit page > cover), the header in each social
+profile's settings. BMC has no upload API, so that step stays by hand.
+
+The Home screenshot comes from jellyrock/screenshots, which jellyrock/jellyrock
+refills with `npm run screenshots:publish`.
 
 Needs Pillow (with WebP support) and the Barlow font installed (fc-match must find it).
 
@@ -17,6 +24,11 @@ How BMC shows the cover (from its CSS, checked 2026-11-08), which sets the layou
     middle ~1010px; on phones the profile photo overlaps the bottom-center (56px).
   - BMC serves the cover at most 1920px wide, so this writes exactly 1920x480.
 So text stays between 17% and 64% of the height, on the left.
+
+The social header (sizes checked 2026-12-13): Mastodon scales a header down to
+1500x500 and takes up to 2MB; Bluesky crops a banner to 3:1 and takes up to
+1,000,000 bytes. Both lay the profile picture over the header's lower left, so
+the text keeps to the same band there, clear of that corner.
 """
 import argparse
 import io
@@ -27,12 +39,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-SCREENSHOT = "https://raw.githubusercontent.com/jellyrock/jellyrock/main/docs/screenshots/en_US/home.webp"
-TAGLINE = "Open-source Jellyfin client for Roku"
-OUT = Path(__file__).resolve().parent.parent / "snippets" / "sponsor-cover.png"
-
-# Drawn at 3200x800 and scaled down to 1920x480 for smooth edges.
-W, H = 3200, 800
+SCREENSHOT = "https://raw.githubusercontent.com/jellyrock/screenshots/main/en_US/home.webp"
+TAGLINE = "Open source Jellyfin client for Roku"
+SNIPPETS = Path(__file__).resolve().parent.parent / "snippets"
 BG = (13, 17, 23)          # jellyrock.app --jr-bg-primary
 TEXT = (240, 240, 240)     # --jr-text-primary
 MUTED = (168, 168, 168)    # --jr-text-secondary
@@ -77,20 +86,32 @@ def glow(canvas, cx, cy, r, color, alpha):
     canvas.alpha_composite(layer.filter(ImageFilter.GaussianBlur(r * 0.45)))
 
 
-def build(shot):
-    canvas = Image.new("RGBA", (W, H), BG + (255,))
-    glow(canvas, 2350, 420, 520, PURPLE, 70)
-    glow(canvas, 2850, 300, 420, BLUE, 55)
+# Each banner is drawn on `canvas` and scaled down to `size` for smooth edges.
+#   glows:   (center x, center y, radius, alpha), purple then blue
+#   card:    (left, top, width, lift) of the Home screen card
+#   title:   (baseline y, font size);  bar: top y;  tagline: (baseline y, font size)
+COVER = dict(size=(1920, 480), canvas=(3200, 800), text_x=200,
+             glows=((2350, 420, 520, 70), (2850, 300, 420, 55)), card=(1700, 175, 1715, 72),
+             title=(322, 210), bar=382, tagline=(494, 76))
+SOCIAL = dict(size=(1500, 500), canvas=(3000, 1000), text_x=180,
+              glows=((2150, 520, 620, 70), (2700, 360, 500, 55)), card=(1640, 225, 1720, 74),
+              title=(408, 236), bar=476, tagline=(600, 86))
+
+
+def build(shot, layout):
+    canvas = Image.new("RGBA", layout["canvas"], BG + (255,))
+    for (gx, gy, gr, ga), color in zip(layout["glows"], (PURPLE, BLUE)):
+        glow(canvas, gx, gy, gr, color, ga)
 
     # The Home screen as a card, turned slightly toward the text; it runs off the
-    # right and bottom edges so the cut lands in a poster row, not on text.
-    sw, sh = 1650, round(1650 * shot.height / shot.width)
+    # right and bottom edges so the cut lands in a poster row or a gap, not on text.
+    ox, oy, sw, lift = layout["card"]
+    sh = round(sw * shot.height / shot.width)
     shot = shot.convert("RGBA").resize((sw, sh), Image.LANCZOS)
     mask = Image.new("L", (sw, sh), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, sw - 1, sh - 1), 28, fill=255)
     shot.putalpha(mask)
     ImageDraw.Draw(shot).rounded_rectangle((0, 0, sw - 1, sh - 1), 28, outline=(255, 255, 255, 40), width=3)
-    ox, oy, lift = 1700, 175, 70
     dst = [(0, 0), (sw, lift), (sw, sh - lift), (0, sh)]
     card = shot.transform((sw, sh), Image.PERSPECTIVE,
                           perspective_coeffs(dst, [(0, 0), (sw, 0), (sw, sh), (0, sh)]), Image.BICUBIC)
@@ -102,13 +123,13 @@ def build(shot):
     canvas.alpha_composite(card, (ox, oy))
 
     d = ImageDraw.Draw(canvas)
-    tx = 200
-    d.text((tx, 322), "JellyRock", font=font("ExtraBold", 210), fill=TEXT, anchor="ls")
+    tx, bar = layout["text_x"], layout["bar"]
+    d.text((tx, layout["title"][0]), "JellyRock", font=font("ExtraBold", layout["title"][1]), fill=TEXT, anchor="ls")
     for i in range(240):  # accent bar, purple to blue
         t = i / 239
-        d.line((tx + i, 382, tx + i, 394), fill=tuple(round(p + (b - p) * t) for p, b in zip(PURPLE, BLUE)))
-    d.text((tx, 494), TAGLINE, font=font("Medium", 76), fill=MUTED, anchor="ls")
-    return canvas.convert("RGB").resize((1920, 480), Image.LANCZOS)
+        d.line((tx + i, bar, tx + i, bar + 12), fill=tuple(round(p + (b - p) * t) for p, b in zip(PURPLE, BLUE)))
+    d.text((tx, layout["tagline"][0]), TAGLINE, font=font("Medium", layout["tagline"][1]), fill=MUTED, anchor="ls")
+    return canvas.convert("RGB").resize(layout["size"], Image.LANCZOS)
 
 
 def preview(cover, path):
@@ -141,13 +162,14 @@ def preview(cover, path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--preview", metavar="PNG", help="also write a sheet showing how BMC displays it")
+    ap.add_argument("--preview", metavar="PNG", help="also write a sheet showing how BMC displays the cover")
     args = ap.parse_args()
     with urllib.request.urlopen(SCREENSHOT, timeout=30) as r:
         shot = Image.open(io.BytesIO(r.read()))
-    cover = build(shot)
-    cover.save(OUT, optimize=True)
-    print(f"wrote {OUT}")
+    cover = build(shot, COVER)
+    for name, banner in (("sponsor-cover.png", cover), ("social-header.png", build(shot, SOCIAL))):
+        banner.save(SNIPPETS / name, optimize=True)
+        print(f"wrote {SNIPPETS / name}")
     if args.preview:
         preview(cover, args.preview)
         print(f"wrote {args.preview}")
